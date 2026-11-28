@@ -1376,7 +1376,10 @@ print(obj.length());  // 3 (alias)
 
 let empty = {};
 print(empty.size());  // 0
+print(obj.size);      // 3: also a property, as a Map's size is
 ```
+
+`obj.size` without parentheses reads the same number, unless the object has a key or method of its own named `size`, which wins.
 
 #### hasKey / has
 

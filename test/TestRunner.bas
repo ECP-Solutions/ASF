@@ -323,6 +323,7 @@ Public Sub RunTests(Optional ByVal category As String, Optional ByVal testName A
     If StartTest("objects",                   "object_bracket_reads") Then object_bracket_reads: EndTest
     If StartTest("objects",                   "object_with_many_keys") Then object_with_many_keys: EndTest
     If StartTest("objects",                   "object_keys_hashed") Then object_keys_hashed: EndTest
+    If StartTest("objects",                   "object_size_property") Then object_size_property: EndTest
     If StartTest("templates",                 "template_braces_quotes_backticks") Then template_braces_quotes_backticks: EndTest
     If StartTest("arrays",                    "join_default_separator") Then join_default_separator: EndTest
     If StartTest("syntax",                    "brackets_in_strings_and_comments") Then brackets_in_strings_and_comments: EndTest
@@ -5047,6 +5048,23 @@ Private Sub object_keys_hashed()
                             "for (let i = 1, i <= 18, i += 1) { o.delete('k' + i); }; " & _
                             "return `${o['" & u & "']} ${o['" & zh & "']} ${o['" & eur & "']} ${c.size()} ${c.k1} ${c.k20} ${o.k20} ${o.size()} ${o.k19} ${typeof o.k1}`;"))
     expected = "u zh eur 23 1 0 20 5 19 undefined"
+    AssertEqual expected, actual
+TestExit:
+    Exit Sub
+TestFail:
+    AssertFail "Test raised an error: #" & err.Number & " - " & err.Description
+End Sub
+
+Private Sub object_size_property()
+    ' o.size reads the number of keys, as o.size() gives it; an own size, or a size method, wins
+    On Error GoTo TestFail
+    actual = CStr(GetResult("let o = {a: 1, b: 2}; let e = {}; let s = {size: 'own'}; let big = {}; " & _
+                            "for (let i = 1, i <= 20, i += 1) { big['k' + i] = i; }; " & _
+                            "return `${o.size} ${o.size()} ${o.size + 1} ${e.size} ${s.size} ${typeof o.size} ${big.size}`;"))
+    expected = "2 2 3 0 own number 20"
+    AssertEqual expected, actual
+    actual = CStr(GetResult("class C { size() { return 9; } }; let c = new C(); return `${c.size() + 1} ${typeof c.size == 'number'}`;"))
+    expected = "10 false"
     AssertEqual expected, actual
 TestExit:
     Exit Sub

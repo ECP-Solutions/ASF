@@ -2151,8 +2151,12 @@ Private Function PropertyValue(ByRef obj As Variant, ByVal key As String, ByRef 
                 If IsObject(v) Then Set PropertyValue = v Else PropertyValue = v
                 Exit Function
             End If
-            ' a class keeps its static methods aside; a plain object without the key gives undefined
-            If Not m.Exists("classMethods") Then Exit Function
+            ' a class keeps its static methods aside; a plain object without the key gives undefined,
+            ' but for size, its number of keys, as o.size() gives it
+            If Not m.Exists("classMethods") Then
+                If key = "size" Then PropertyValue = CDbl(m.Count)
+                Exit Function
+            End If
         End If
     ElseIf key = "length" Then
         If IsArray(obj) Then
